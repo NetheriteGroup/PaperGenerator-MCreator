@@ -7,5 +7,5 @@ itemstack: ItemStack
 world: World
 entity: Entity
 map: HashMap
-direction: Direction
+direction: BlockFace
 cmdcontext: CommandContext<CommandSourceStack>

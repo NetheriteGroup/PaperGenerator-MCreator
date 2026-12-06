@@ -1,3 +1,4 @@
+<#include "mcelements.ftl">
 <#include "mcitems.ftl">
 world.dropItemNaturally(${toBlockPos(input$x,input$y,input$z)}, ${mappedMCItemToItemStackCode(input$block, 1)}, item -> {
 	item.setPickupDelay(${opt.toInt(input$pickUpDelay!10)});

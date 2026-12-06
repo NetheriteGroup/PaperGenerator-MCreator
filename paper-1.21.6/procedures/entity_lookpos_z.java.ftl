@@ -1,3 +1,11 @@
-/*@int*/(${input$entity}.level().clip(new ClipContext(${input$entity}.getEyePosition(1f),${input$entity}.getEyePosition(1f)
-	.add(${input$entity}.getViewVector(1f).scale(${input$maxdistance})), ClipContext.Block.${field$block_mode!"OUTLINE"},
-	ClipContext.Fluid.${field$fluid_mode!"NONE"}, ${input$entity})).getBlockPos().getZ())
+<#assign fluidMode = (field$fluid_mode!"NONE")?replace("NONE", "NEVER")?replace("ANY", "ALWAYS")>
+/*@int*/(new Object() {
+	public int getLookPos(Entity _ent, double _dist) {
+		if (_ent instanceof LivingEntity _le) {
+			RayTraceResult _rt = _le.rayTraceBlocks(_dist, FluidCollisionMode.${fluidMode});
+			if (_rt != null && _rt.getHitBlock() != null)
+				return _rt.getHitBlock().getZ();
+		}
+		return _ent.getLocation().getBlockZ();
+	}
+}.getLookPos(${input$entity}, ${input$maxdistance}))

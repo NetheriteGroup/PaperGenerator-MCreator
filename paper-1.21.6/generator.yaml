@@ -1,10 +1,10 @@
 name: Minecraft Paper for @minecraft-@buildfileversion
 status: stable
-buildfileversion: 60
-subversion: 1
+buildfileversion: 48
+subversion: 4
 
 import:
-  - datapack-1.21.6:
+  - datapack-1.21.8:
     exclude:
       - features
       - jsontriggers
@@ -37,6 +37,3 @@ base_templates:
   writer: file
   name: "@RESROOT/paper-plugin.yml"
   canLock: true
-- template: modbase/settings.gradle.ftl
-  writer: file
-  name: "@WORKSPACEROOT/settings.gradle"

@@ -9,10 +9,12 @@ description: ${settings.getDescription()}
 <#if settings.getWebsiteURL()?has_content>
 website: ${settings.getWebsiteURL()}
 </#if>
-api-version: 1.21
+api-version: '1.21'
+<#if w.hasElementsOfType("command")>
 
 commands:
   <#list w.getElementsOfType("command") as command>
   ${command.getGeneratableElement().commandName}:
     permission: ${command.getGeneratableElement().commandName}.use
   </#list>
+</#if>

@@ -35,7 +35,7 @@ public class ${JavaModName}Enchantments {
 								    <#if supportedItems?size == 1 && supportedItems?first.getMappedValue().contains("TAG:")>
 								        event.getOrCreateTag(ItemTypeTagKeys.create(Key.key("${supportedItems?first.getMappedValue()?replace("TAG:", "")}")))
 								    <#else>
-								        RegistrySet.keySet(RegistryKey.ITEM,<#list supportedItems as item>typedItem(${mappedMCItemToItemType(item)})<#sep>,</#list>)
+								        RegistrySet.keySet(RegistryKey.ITEM<#list supportedItems as item><#if !item.getMappedValue().contains("TAG:")>, typedItem(${mappedMCItemToItemType(item)})</#if></#list>)
 								    </#if>
 								)
 								.anvilCost(${enchantment.anvilCost})

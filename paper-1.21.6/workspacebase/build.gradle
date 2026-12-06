@@ -2,6 +2,7 @@ import groovy.json.JsonSlurper
 
 plugins {
 	id "java"
+	id "eclipse"
 }
 
 base.archivesName = "plugin"
@@ -26,54 +27,96 @@ dependencies {
 def javaVersion = JavaVersion.VERSION_21
 
 java {
+	withSourcesJar()
 	sourceCompatibility = javaVersion
 	targetCompatibility = javaVersion
-	toolchain.languageVersion = JavaLanguageVersion.of(javaVersion.toString())
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
 tasks.withType(JavaCompile).configureEach {
-	options.release = javaVersion.toString() as Integer
+	options.encoding = "UTF-8"
+	options.release = 21
+}
+
+processResources {
+	filteringCharset = "UTF-8"
 }
 
 tasks.register('prepareDirs') {
-	group 'paper'
+	group = 'paper'
 	doLast {
 		toolsDir.asFile.mkdirs()
 		pluginsDir.asFile.mkdirs()
 	}
 }
 
-// АВТОМАТИЗИРОВАНО: Если билд из настроек выдает ошибку, Gradle сам найдет последний рабочий билд
 tasks.register('downloadPaper') {
-	group 'paper'
+	group = 'paper'
 	dependsOn 'prepareDirs'
 
 	doLast {
-		if (!paperJar.asFile.exists()) {
-			def paperUrl = "https://api.papermc.io/v2/projects/paper/versions/${generator.getGeneratorMinecraftVersion()}/builds/${generator.getGeneratorBuildFileVersion()}/downloads/paper-${generator.getGeneratorMinecraftVersion()}-${generator.getGeneratorBuildFileVersion()}.jar"
-			
-			try {
-				println "Trying to download Paper build ${generator.getGeneratorBuildFileVersion()}..."
-				new URL(paperUrl).withInputStream { i ->
-					paperJar.asFile.withOutputStream { it << i }
+		def targetFile = paperJar.asFile
+		if (!targetFile.exists() || targetFile.length() == 0) {
+			def mcVersion = "${generator.getGeneratorMinecraftVersion()}"
+			def buildNum = "${generator.getGeneratorBuildFileVersion()}"
+			def userAgent = "MCreator-Paper-Generator/1.0"
+			def downloadUrl = null
+
+			if (mcVersion == "1.21.6" && buildNum == "48") {
+				downloadUrl = "https://fill-data.papermc.io/v1/objects/35e2dfa66b3491b9d2f0bb033679fa5aca1e1fdf097e7a06a80ce8afeda5c214/paper-1.21.6-48.jar"
+			}
+
+			def downloadToFile = { String urlStr, File dest ->
+				def tmpFile = new File(dest.parentFile, dest.name + ".tmp")
+				def conn = new URL(urlStr).openConnection()
+				conn.setRequestProperty("User-Agent", userAgent)
+				conn.setConnectTimeout(15000)
+				conn.setReadTimeout(60000)
+				conn.getInputStream().withCloseable { input ->
+					tmpFile.withOutputStream { out -> out << input }
 				}
-			} catch (FileNotFoundException e) {
-				println "Build ${generator.getGeneratorBuildFileVersion()} not found. Auto-detecting the latest available build for Minecraft ${generator.getGeneratorMinecraftVersion()}..."
-				
+				if (dest.exists()) {
+					dest.delete()
+				}
+				if (!tmpFile.renameTo(dest)) {
+					dest.bytes = tmpFile.bytes
+					tmpFile.delete()
+				}
+			}
+
+			def resolveFromFillApi = {
+				def apiUrl = "https://fill.papermc.io/v3/projects/paper/versions/" + mcVersion + "/builds/latest"
+				def conn = new URL(apiUrl).openConnection()
+				conn.setRequestProperty("User-Agent", userAgent)
+				conn.setConnectTimeout(15000)
+				conn.setReadTimeout(30000)
+				def json = conn.getInputStream().withCloseable { input ->
+					new JsonSlurper().parse(input, "UTF-8")
+				}
+				def serverDownload = json?.downloads?.'server:default'?.url
+				if (!serverDownload) {
+					throw new GradleException("PaperMC Fill v3 API did not return a download URL for Minecraft " + mcVersion)
+				}
+				return serverDownload.toString()
+			}
+
+			try {
+				if (downloadUrl != null) {
+					println "Downloading Paper " + mcVersion + " (build " + buildNum + ")..."
+					downloadToFile(downloadUrl, targetFile)
+				} else {
+					def latestUrl = resolveFromFillApi()
+					println "Downloading latest Paper " + mcVersion + " from: " + latestUrl
+					downloadToFile(latestUrl, targetFile)
+				}
+			} catch (Exception firstError) {
+				println "Direct download failed (" + firstError.getMessage() + "). Querying PaperMC Fill v3 API for latest " + mcVersion + " build..."
 				try {
-					// Обращаемся к API PaperMC, чтобы узнать список существующих билдов
-					def apiUrl = "https://api.papermc.io/v2/projects/paper/versions/${generator.getGeneratorMinecraftVersion()}"
-					def json = new JsonSlurper().parseText(new URL(apiUrl).text)
-					def latestBuild = json.builds.max() // Находим самый большой (последний) номер сборки
-					
-					def fallbackUrl = "https://api.papermc.io/v2/projects/paper/versions/${generator.getGeneratorMinecraftVersion()}/builds/" + latestBuild + "/downloads/paper-${generator.getGeneratorMinecraftVersion()}-" + latestBuild + ".jar"
-					
-					println "Downloading latest stable Paper build (" + latestBuild + ") from: " + fallbackUrl
-					new URL(fallbackUrl).withInputStream { i ->
-						paperJar.asFile.withOutputStream { it << i }
-					}
-				} catch (Exception ex) {
-					throw new GradleException("Failed to auto-download Paper jar: " + ex.getMessage(), ex)
+					def latestUrl = resolveFromFillApi()
+					println "Downloading latest Paper " + mcVersion + " from: " + latestUrl
+					downloadToFile(latestUrl, targetFile)
+				} catch (Exception fallbackError) {
+					throw new GradleException("Failed to download Paper " + mcVersion + " server jar: " + fallbackError.getMessage(), fallbackError)
 				}
 			}
 		}
@@ -81,7 +124,7 @@ tasks.register('downloadPaper') {
 }
 
 tasks.register('buildPaper') {
-	group 'paper'
+	group = 'paper'
 	dependsOn tasks.downloadPaper
 	doLast {
 		println "Paper server jar is verified and ready."
@@ -89,7 +132,7 @@ tasks.register('buildPaper') {
 }
 
 tasks.register('copyPlugin', Copy) {
-	group 'paper'
+	group = 'paper'
 	dependsOn tasks.named('jar')
 
 	from layout.buildDirectory.file("libs/plugin.jar")
@@ -97,19 +140,29 @@ tasks.register('copyPlugin', Copy) {
 }
 
 tasks.register('runPaperServer', Exec) {
-	group 'paper'
+	group = 'paper'
 	dependsOn tasks.build
 	dependsOn tasks.copyPlugin
+	dependsOn tasks.downloadPaper
 
 	workingDir = runDir.asFile
 
+	def isWindows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win")
+	def javaBin = new File(System.getProperty("java.home"), "bin" + File.separator + (isWindows ? "java.exe" : "java"))
+	def javaCmd = javaBin.exists() ? javaBin.absolutePath : "java"
+	commandLine = [javaCmd, "-Xmx2G", "-Djava.awt.headless=false", "-jar", paperJar.asFile.absolutePath]
+
 	doFirst {
-		def eulaFile = runDir.file("eula.txt").asFile
+		def serverDir = runDir.asFile
+		serverDir.mkdirs()
+
+		def eulaFile = new File(serverDir, "eula.txt")
 		if (!eulaFile.exists()) {
-			eulaFile.parentFile.mkdirs()
 			eulaFile.text = "eula=true\n"
 		}
 	}
+}
 
-	commandLine = ["java", "-Xmx2G", "-jar", paperJar.asFile.absolutePath, "--nogui"]
+if (file('mcreator.gradle').exists()) {
+	apply from: 'mcreator.gradle'
 }

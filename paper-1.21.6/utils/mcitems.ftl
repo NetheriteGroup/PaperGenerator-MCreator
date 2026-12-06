@@ -6,19 +6,19 @@
 	<#return mappedBlock?keep_before("/*@?*/") + "?" + mappedBlockToBlockStateCode(outputs?keep_before("/*@:*/"))
 		+ ":" + mappedBlockToBlockStateCode(outputs?keep_after("/*@:*/")) + ")">
 	<#else>
-	<#return mappedBlockToBlock(mappedBlock) + ".getState()">
+	<#return mappedBlockToBlock(mappedBlock) + ".createBlockData().createBlockState()">
 	</#if>
 </#function>
 
 <#function mappedBlockToBlock mappedBlock>
 	<#if mappedBlock?starts_with("/*@BlockState*/")>
-	<#return mappedBlock?replace("/*@BlockState*/","") + ".getBlock()">
+	<#return "(" + mappedBlock?replace("/*@BlockState*/","") + ").getType()">
 	<#elseif mappedBlock?contains("/*@?*/")>
 	<#assign outputs = mappedBlock?keep_after("/*@?*/")?keep_before_last(")")>
 	<#return mappedBlock?keep_before("/*@?*/") + "?" + mappedBlockToBlock(outputs?keep_before("/*@:*/"))
 		+ ":" + mappedBlockToBlock(outputs?keep_after("/*@:*/")) + ")">
 	<#else>
-	<#return mappedBlock>
+	<#return "Material." + mappedBlock?replace("Blocks.", "")?replace("Items.", "")?upper_case>
 	</#if>
 </#function>
 
@@ -30,7 +30,7 @@
 	<#return mappedBlock?keep_before("/*@?*/") + "?" + mappedMCItemToItemStackCode(outputs?keep_before("/*@:*/"), amount)
 		+ ":" + mappedMCItemToItemStackCode(outputs?keep_after("/*@:*/"), amount) + ")">
 	<#else>
-	<#return toItemStack("Material." + mappedBlock?upper_case, amount)>
+	<#return toItemStack("Material." + mappedBlock?replace("Blocks.", "")?replace("Items.", "")?upper_case, amount)>
 	</#if>
 </#function>
 

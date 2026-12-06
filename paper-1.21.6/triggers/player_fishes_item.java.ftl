@@ -1,6 +1,6 @@
 <#include "procedures.java.ftl">
 public class ${name}Procedure implements Listener {
-	@EventHandler public void onPlayerZFishItem(PlayerFishItem event) {
+	@EventHandler public void onPlayerFishItem(PlayerFishEvent event) {
 		<#assign dependenciesCode><#compress>
 			<@procedureDependenciesCode dependencies, {
 			"x": "event.getPlayer().getLocation().getX()",

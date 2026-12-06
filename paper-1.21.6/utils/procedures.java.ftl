@@ -80,7 +80,7 @@
 	<#if hasProcedure(object)>
 		<@procedureToRetvalCode name=object.getName() dependencies=object.getDependencies(generator.getWorkspace()) />
 	<#else>
-		ItemStack.empty()()
+		ItemStack.empty()
 	</#if>
 </#macro>
 

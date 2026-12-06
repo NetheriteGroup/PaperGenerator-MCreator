@@ -7,14 +7,14 @@
 </#function>
 
 <#function toAxis direction>
-    <#if (direction == "Direction.EAST") || (direction == "Direction.WEST")>
-        <#return "Direction.Axis.X">
-    <#elseif (direction == "Direction.UP") || (direction == "Direction.DOWN")>
-        <#return "Direction.Axis.Y">
-    <#elseif (direction == "Direction.NORTH") || (direction == "Direction.SOUTH")>
-        <#return "Direction.Axis.Z">
+    <#if (direction == "BlockFace.EAST") || (direction == "BlockFace.WEST")>
+        <#return "Axis.X">
+    <#elseif (direction == "BlockFace.UP") || (direction == "BlockFace.DOWN")>
+        <#return "Axis.Y">
+    <#elseif (direction == "BlockFace.NORTH") || (direction == "BlockFace.SOUTH")>
+        <#return "Axis.Z">
     <#else>
-        <#return direction + ".getAxis()">
+        <#return "Axis.Y">
     </#if>
 </#function>
 
@@ -32,6 +32,6 @@
     </#if>
 </#function>
 
-<#function toBlockPos world x y z>
-    <#return "new Location(" + world + "," + + opt.removeParentheses(x) + "," + opt.removeParentheses(y) + "," + opt.removeParentheses(z) +")">
+<#function toBlockPos x y z world="world">
+    <#return "new Location(" + world + ", " + opt.removeParentheses(x) + ", " + opt.removeParentheses(y) + ", " + opt.removeParentheses(z) + ")">
 </#function>

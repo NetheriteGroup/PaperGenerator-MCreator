@@ -1,0 +1,123 @@
+_default:
+  - PotionEffectType.SPEED
+  - "minecraft:speed"
+_mcreator_map_template:
+  - "PotionEffectType.SPEED"
+  - "@modid:@registryname"
+SPEED:
+  - PotionEffectType.SPEED
+  - "minecraft:speed"
+SLOWNESS:
+  - PotionEffectType.SLOWNESS
+  - "minecraft:slowness"
+HASTE:
+  - PotionEffectType.HASTE
+  - "minecraft:haste"
+MINING_FATIGUE:
+  - PotionEffectType.MINING_FATIGUE
+  - "minecraft:mining_fatigue"
+STRENGTH:
+  - PotionEffectType.STRENGTH
+  - "minecraft:strength"
+INSTANT_HEALTH:
+  - PotionEffectType.INSTANT_HEALTH
+  - "minecraft:instant_health"
+INSTANT_DAMAGE:
+  - PotionEffectType.INSTANT_DAMAGE
+  - "minecraft:instant_damage"
+JUMP_BOOST:
+  - PotionEffectType.JUMP_BOOST
+  - "minecraft:jump_boost"
+NAUSEA:
+  - PotionEffectType.NAUSEA
+  - "minecraft:nausea"
+REGENERATION:
+  - PotionEffectType.REGENERATION
+  - "minecraft:regeneration"
+RESISTANCE:
+  - PotionEffectType.RESISTANCE
+  - "minecraft:resistance"
+FIRE_RESISTANCE:
+  - PotionEffectType.FIRE_RESISTANCE
+  - "minecraft:fire_resistance"
+WATER_BREATHING:
+  - PotionEffectType.WATER_BREATHING
+  - "minecraft:water_breathing"
+INVISIBILITY:
+  - PotionEffectType.INVISIBILITY
+  - "minecraft:invisibility"
+BLINDNESS:
+  - PotionEffectType.BLINDNESS
+  - "minecraft:blindness"
+NIGHT_VISION:
+  - PotionEffectType.NIGHT_VISION
+  - "minecraft:night_vision"
+HUNGER:
+  - PotionEffectType.HUNGER
+  - "minecraft:hunger"
+WEAKNESS:
+  - PotionEffectType.WEAKNESS
+  - "minecraft:weakness"
+POISON:
+  - PotionEffectType.POISON
+  - "minecraft:poison"
+WITHER:
+  - PotionEffectType.WITHER
+  - "minecraft:wither"
+HEALTH_BOOST:
+  - PotionEffectType.HEALTH_BOOST
+  - "minecraft:health_boost"
+ABSORPTION:
+  - PotionEffectType.ABSORPTION
+  - "minecraft:absorption"
+SATURATION:
+  - PotionEffectType.SATURATION
+  - "minecraft:saturation"
+GLOWING:
+  - PotionEffectType.GLOWING
+  - "minecraft:glowing"
+LEVITATION:
+  - PotionEffectType.LEVITATION
+  - "minecraft:levitation"
+LUCK:
+  - PotionEffectType.LUCK
+  - "minecraft:luck"
+UNLUCK:
+  - PotionEffectType.UNLUCK
+  - "minecraft:unluck"
+SLOW_FALLING:
+  - PotionEffectType.SLOW_FALLING
+  - "minecraft:slow_falling"
+CONDUIT_POWER:
+  - PotionEffectType.CONDUIT_POWER
+  - "minecraft:conduit_power"
+DOLPHINS_GRACE:
+  - PotionEffectType.DOLPHINS_GRACE
+  - "minecraft:dolphins_grace"
+BAD_OMEN:
+  - PotionEffectType.BAD_OMEN
+  - "minecraft:bad_omen"
+HERO_OF_THE_VILLAGE:
+  - PotionEffectType.HERO_OF_THE_VILLAGE
+  - "minecraft:hero_of_the_village"
+DARKNESS:
+  - PotionEffectType.DARKNESS
+  - "minecraft:darkness"
+TRIAL_OMEN:
+  - PotionEffectType.TRIAL_OMEN
+  - "minecraft:trial_omen"
+RAID_OMEN:
+  - PotionEffectType.RAID_OMEN
+  - "minecraft:raid_omen"
+WIND_CHARGED:
+  - PotionEffectType.WIND_CHARGED
+  - "minecraft:wind_charged"
+WEAVING:
+  - PotionEffectType.WEAVING
+  - "minecraft:weaving"
+OOZING:
+  - PotionEffectType.OOZING
+  - "minecraft:oozing"
+INFESTED:
+  - PotionEffectType.INFESTED
+  - "minecraft:infested"
