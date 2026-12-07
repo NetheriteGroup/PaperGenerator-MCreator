@@ -1,0 +1,2 @@
+<#assign fluidMode = (field$fluid_mode!"NONE")?replace("NONE", "NEVER")?replace("ANY", "ALWAYS")>
+(${input$entity} instanceof LivingEntity _livEnt${cbi} && _livEnt${cbi}.rayTraceBlocks(${input$maxdistance}, FluidCollisionMode.${fluidMode}) != null && _livEnt${cbi}.rayTraceBlocks(${input$maxdistance}, FluidCollisionMode.${fluidMode}).getHitBlock() != null)

@@ -1,0 +1,1 @@
+world.setFullTime((long) (${input$time}));

@@ -1,0 +1,15 @@
+# Paper Generator for MCreator 2026.2
+An unofficial plugin for [MCreator](https://mcreator.net/), a code generator for Minecraft. This plugin adds a Paper generator.
+**The current targeted Minecraft version is 1.21.1** (Based on the original framework by Goldorion).
+## Features
+* Commands
+* Procedures
+* Custom elements
+* Custom enchantments
+## Information
+- Make sure you use MCreator 2026.2
+- Built for [Paper](https://papermc.io/) 1.21.1 servers.
+## Credits/License
+- Updated to 1.21.1 & MCreator 2026.2 by **Netherite Group**
+- Original Dev - [Goldorion](https://github.com/Goldorion)
+Licensed under the GNU Lesser General Public License, version 3.0

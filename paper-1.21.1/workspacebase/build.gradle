@@ -1,0 +1,243 @@
+import groovy.json.JsonSlurper
+import java.net.URI
+
+plugins {
+	id "java"
+	id "eclipse"
+}
+
+base.archivesName = "plugin"
+
+def toolsDir = layout.projectDirectory.dir("build/tools")
+def runDir = layout.projectDirectory.dir("run")
+def pluginsDir = runDir.dir("plugins")
+def paperJar = runDir.file("paper.jar")
+
+repositories {
+	mavenCentral()
+	maven {
+		name = "papermc-repo"
+		url = "https://repo.papermc.io/repository/maven-public/"
+	}
+}
+
+dependencies {
+	compileOnly("io.papermc.paper:paper-api:${generator.getGeneratorMinecraftVersion()}-R0.1-SNAPSHOT")
+}
+
+def javaVersion = JavaVersion.VERSION_21
+
+java {
+	withSourcesJar()
+	sourceCompatibility = javaVersion
+	targetCompatibility = javaVersion
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+def java21Launcher = javaToolchains.launcherFor {
+	languageVersion = JavaLanguageVersion.of(21)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = "UTF-8"
+	options.release = 21
+}
+
+processResources {
+	filteringCharset = "UTF-8"
+}
+
+tasks.register('prepareDirs') {
+	group = 'paper'
+	doLast {
+		toolsDir.asFile.mkdirs()
+		pluginsDir.asFile.mkdirs()
+	}
+}
+
+tasks.register('downloadPaper') {
+	group = 'paper'
+	dependsOn 'prepareDirs'
+
+	doLast {
+		def targetFile = paperJar.asFile
+		if (!targetFile.exists() || targetFile.length() == 0) {
+			def mcVersion = "${generator.getGeneratorMinecraftVersion()}"
+			def buildNum = "${generator.getGeneratorBuildFileVersion()}"
+			def userAgent = "MCreator-Paper-Generator/1.2"
+			def downloadUrl = null
+
+			if (mcVersion == "1.21.1" && buildNum == "133") {
+				downloadUrl = "https://fill-data.papermc.io/v1/objects/39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9/paper-1.21.1-133.jar"
+			}
+
+			def downloadToFile = { String urlStr, File dest ->
+				def tmpFile = new File(dest.parentFile, dest.name + ".tmp")
+				def conn = URI.create(urlStr).toURL().openConnection()
+				conn.setRequestProperty("User-Agent", userAgent)
+				conn.setConnectTimeout(15000)
+				conn.setReadTimeout(60000)
+				conn.getInputStream().withCloseable { input ->
+					tmpFile.withOutputStream { out -> out << input }
+				}
+				if (dest.exists()) {
+					dest.delete()
+				}
+				if (!tmpFile.renameTo(dest)) {
+					dest.bytes = tmpFile.bytes
+					tmpFile.delete()
+				}
+			}
+
+			def resolveFromFillApi = {
+				def apiUrl = "https://fill.papermc.io/v3/projects/paper/versions/" + mcVersion + "/builds/latest"
+				def conn = URI.create(apiUrl).toURL().openConnection()
+				conn.setRequestProperty("User-Agent", userAgent)
+				conn.setConnectTimeout(15000)
+				conn.setReadTimeout(30000)
+				def json = conn.getInputStream().withCloseable { input ->
+					new JsonSlurper().parse(input, "UTF-8")
+				}
+				def serverDownload = json?.downloads?.'server:default'?.url
+				if (!serverDownload) {
+					throw new GradleException("PaperMC Fill v3 API did not return a download URL for Minecraft " + mcVersion)
+				}
+				return serverDownload.toString()
+			}
+
+			try {
+				if (downloadUrl != null) {
+					println "Downloading Paper " + mcVersion + " (build " + buildNum + ")..."
+					downloadToFile(downloadUrl, targetFile)
+				} else {
+					def latestUrl = resolveFromFillApi()
+					println "Downloading latest Paper " + mcVersion + " from: " + latestUrl
+					downloadToFile(latestUrl, targetFile)
+				}
+			} catch (Exception firstError) {
+				println "Direct download failed (" + firstError.getMessage() + "). Querying PaperMC Fill v3 API for latest " + mcVersion + " build..."
+				try {
+					def latestUrl = resolveFromFillApi()
+					println "Downloading latest Paper " + mcVersion + " from: " + latestUrl
+					downloadToFile(latestUrl, targetFile)
+				} catch (Exception fallbackError) {
+					throw new GradleException("Failed to download Paper " + mcVersion + " server jar: " + fallbackError.getMessage(), fallbackError)
+				}
+			}
+		}
+	}
+}
+
+tasks.register('buildPaper') {
+	group = 'paper'
+	dependsOn tasks.downloadPaper
+	doLast {
+		println "Paper server jar is verified and ready."
+	}
+}
+
+tasks.register('copyPlugin', Copy) {
+	group = 'paper'
+	dependsOn tasks.named('jar')
+
+	from layout.buildDirectory.file("libs/plugin.jar")
+	into layout.projectDirectory.dir("run/plugins")
+}
+
+tasks.register('runPaperServer') {
+	group = 'paper'
+	dependsOn tasks.build
+	dependsOn tasks.copyPlugin
+	dependsOn tasks.downloadPaper
+
+	doLast {
+		def serverDir = runDir.asFile
+		serverDir.mkdirs()
+		pluginsDir.asFile.mkdirs()
+
+		def eulaFile = new File(serverDir, "eula.txt")
+		if (!eulaFile.exists() || !eulaFile.text.toLowerCase(Locale.ROOT).contains("eula=true")) {
+			eulaFile.text = "eula=true\n"
+		}
+
+		def osName = System.getProperty("os.name").toLowerCase(Locale.ROOT)
+		def isWindows = osName.contains("win")
+		def isMac = osName.contains("mac")
+		def mcVersion = "${generator.getGeneratorMinecraftVersion()}"
+		def paperJarFile = paperJar.asFile
+
+		File javaHomeDir
+		try {
+			javaHomeDir = java21Launcher.get().metadata.installationPath.asFile
+		} catch (Exception ignored) {
+			javaHomeDir = new File(System.getProperty("java.home"))
+		}
+
+		def binDir = new File(javaHomeDir, "bin")
+		def javaConsoleFile = new File(binDir, isWindows ? "java.exe" : "java")
+		def javaConsoleCmd = javaConsoleFile.exists() ? javaConsoleFile.absolutePath : "java"
+
+		def javaGuiFile = new File(binDir, isWindows ? "javaw.exe" : "java")
+		if (!javaGuiFile.exists()) {
+			javaGuiFile = javaConsoleFile
+		}
+		def javaGuiCmd = javaGuiFile.exists() ? javaGuiFile.absolutePath : (isWindows ? "javaw" : "java")
+
+		// Pre-patch Paperclip on first launch so the native Paper GUI window opens immediately
+		def versionsDir = new File(serverDir, "versions")
+		if (!versionsDir.exists()) {
+			println "Preparing Paper " + mcVersion + " server files for first launch..."
+			def patchPb = new ProcessBuilder([javaConsoleCmd, "-Dpaperclip.patchonly=true", "-jar", paperJarFile.absolutePath])
+			patchPb.directory(serverDir)
+			patchPb.redirectErrorStream(true)
+			def patchProc = patchPb.start()
+			patchProc.inputStream.eachLine { line -> println line }
+			def patchExit = patchProc.waitFor()
+			if (patchExit != 0) {
+				throw new GradleException("Paperclip failed to prepare Paper " + mcVersion + " server files (exit code " + patchExit + ").")
+			}
+		}
+
+		def cmd = [
+			javaGuiCmd,
+			"-Xmx2G",
+			"-Djava.awt.headless=false"
+		]
+		if (isMac) {
+			cmd.add("-Xdock:name=Paper " + mcVersion + " Server")
+		}
+		cmd.addAll([
+			"-jar",
+			paperJarFile.absolutePath,
+			"--noconsole"
+		])
+
+		def pb = new ProcessBuilder(cmd)
+		pb.directory(serverDir)
+
+		def env = pb.environment()
+		["_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS"].each { key ->
+			def val = env.get(key)
+			if (val != null && val.contains("java.awt.headless=true")) {
+				env.put(key, val.replace("-Djava.awt.headless=true", "-Djava.awt.headless=false"))
+			}
+		}
+
+		// Detach completely from Gradle/MCreator console so Paper runs strictly in its own native GUI window
+		pb.redirectInput(ProcessBuilder.Redirect.from(new File(isWindows ? "NUL" : "/dev/null")))
+		pb.redirectOutput(ProcessBuilder.Redirect.DISCARD)
+		pb.redirectError(ProcessBuilder.Redirect.DISCARD)
+
+		def serverProcess = pb.start()
+		Thread.sleep(1500)
+		if (!serverProcess.isAlive() && serverProcess.exitValue() != 0) {
+			throw new GradleException("Paper " + mcVersion + " server exited unexpectedly on startup (exit code " + serverProcess.exitValue() + "). Check run/logs/latest.log for details.")
+		}
+
+		println "Paper " + mcVersion + " server started in native Paper GUI window."
+	}
+}
+
+if (file('mcreator.gradle').exists()) {
+	apply from: 'mcreator.gradle'
+}

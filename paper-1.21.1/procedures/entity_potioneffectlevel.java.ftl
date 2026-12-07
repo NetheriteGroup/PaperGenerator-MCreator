@@ -1,0 +1,1 @@
+/*@int*/(${input$entity} instanceof LivingEntity _livEnt${cbi} && _livEnt${cbi}.hasPotionEffect(${generator.map(field$potion, "effects")}) ? _livEnt${cbi}.getPotionEffect(${generator.map(field$potion, "effects")}).getAmplifier() : 0)

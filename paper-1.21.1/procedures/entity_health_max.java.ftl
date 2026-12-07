@@ -1,0 +1,1 @@
+(${input$entity} instanceof LivingEntity _livEnt${cbi} && _livEnt${cbi}.getAttribute(Attribute.GENERIC_MAX_HEALTH) != null ? _livEnt${cbi}.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue() : -1)

@@ -1,0 +1,1 @@
+(${input$entity} instanceof LivingEntity _le${cbi} && _le${cbi}.isSwimming())
