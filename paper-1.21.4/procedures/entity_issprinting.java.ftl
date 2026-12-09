@@ -1,0 +1,1 @@
+(${input$entity} instanceof Player _entity${cbi} && _entity${cbi}.isSprinting())

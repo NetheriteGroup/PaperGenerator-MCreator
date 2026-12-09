@@ -1,0 +1,1 @@
+${input$entity}.sendMessage(Component.text(${input$text}));

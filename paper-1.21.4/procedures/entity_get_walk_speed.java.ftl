@@ -1,0 +1,1 @@
+/*@float*/(${input$entity} instanceof Player _plr${cbi} ? _plr${cbi}.getWalkSpeed() : 0)

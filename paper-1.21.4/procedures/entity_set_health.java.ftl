@@ -1,0 +1,2 @@
+if (${input$entity} instanceof LivingEntity _entity)
+	_entity.setHealth(Math.max(0.0, Math.min(${opt.toFloat(input$health)}, _entity.getAttribute(Attribute.MAX_HEALTH) != null ? _entity.getAttribute(Attribute.MAX_HEALTH).getValue() : 20.0)));

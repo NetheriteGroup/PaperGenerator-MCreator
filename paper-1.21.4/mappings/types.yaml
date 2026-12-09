@@ -1,0 +1,17 @@
+_default: Object
+number: double
+string: String
+logic: boolean
+boolean: boolean
+blockstate: BlockState
+itemstack: ItemStack
+world: World
+entity: Entity
+map: HashMap
+direction: BlockFace
+cmdcontext: CommandContext<CommandSourceStack>
+damagesource: EntityDamageEvent.DamageCause
+advancement: Advancement
+dimensiontype: World
+actionresulttype: Event.Result
+vector: Vector

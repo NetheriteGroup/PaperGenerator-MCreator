@@ -1,1 +1,0 @@
-(${input$entity} instanceof LivingEntity _livEnt && _livEnt.getAttribute(Attribute.MAX_HEALTH) != null ? _livEnt.getAttribute(Attribute.MAX_HEALTH).getValue() : -1)

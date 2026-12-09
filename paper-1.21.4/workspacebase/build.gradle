@@ -1,0 +1,168 @@
+import groovy.json.JsonSlurper
+
+plugins {
+	id "java"
+	id "eclipse"
+}
+
+base.archivesName = "plugin"
+
+def toolsDir = layout.projectDirectory.dir("build/tools")
+def runDir = layout.projectDirectory.dir("run")
+def pluginsDir = runDir.dir("plugins")
+def paperJar = runDir.file("paper.jar")
+
+repositories {
+	mavenCentral()
+	maven {
+		name = "papermc-repo"
+		url = "https://repo.papermc.io/repository/maven-public/"
+	}
+}
+
+dependencies {
+	compileOnly("io.papermc.paper:paper-api:${generator.getGeneratorMinecraftVersion()}-R0.1-SNAPSHOT")
+}
+
+def javaVersion = JavaVersion.VERSION_21
+
+java {
+	withSourcesJar()
+	sourceCompatibility = javaVersion
+	targetCompatibility = javaVersion
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = "UTF-8"
+	options.release = 21
+}
+
+processResources {
+	filteringCharset = "UTF-8"
+}
+
+tasks.register('prepareDirs') {
+	group = 'paper'
+	doLast {
+		toolsDir.asFile.mkdirs()
+		pluginsDir.asFile.mkdirs()
+	}
+}
+
+tasks.register('downloadPaper') {
+	group = 'paper'
+	dependsOn 'prepareDirs'
+
+	doLast {
+		def targetFile = paperJar.asFile
+		if (!targetFile.exists() || targetFile.length() == 0) {
+			def mcVersion = "${generator.getGeneratorMinecraftVersion()}"
+			def buildNum = "${generator.getGeneratorBuildFileVersion()}"
+			def userAgent = "MCreator-Paper-Generator/1.0"
+			def downloadUrl = null
+
+			if (mcVersion == "1.21.4" && buildNum == "232") {
+				downloadUrl = "https://fill-data.papermc.io/v1/objects/5ee4f542f628a14c644410b08c94ea42e772ef4d29fe92973636b6813d4eaffc/paper-1.21.4-232.jar"
+			}
+
+			def downloadToFile = { String urlStr, File dest ->
+				def tmpFile = new File(dest.parentFile, dest.name + ".tmp")
+				def conn = new URL(urlStr).openConnection()
+				conn.setRequestProperty("User-Agent", userAgent)
+				conn.setConnectTimeout(15000)
+				conn.setReadTimeout(60000)
+				conn.getInputStream().withCloseable { input ->
+					tmpFile.withOutputStream { out -> out << input }
+				}
+				if (dest.exists()) {
+					dest.delete()
+				}
+				if (!tmpFile.renameTo(dest)) {
+					dest.bytes = tmpFile.bytes
+					tmpFile.delete()
+				}
+			}
+
+			def resolveFromFillApi = {
+				def apiUrl = "https://fill.papermc.io/v3/projects/paper/versions/" + mcVersion + "/builds/latest"
+				def conn = new URL(apiUrl).openConnection()
+				conn.setRequestProperty("User-Agent", userAgent)
+				conn.setConnectTimeout(15000)
+				conn.setReadTimeout(30000)
+				def json = conn.getInputStream().withCloseable { input ->
+					new JsonSlurper().parse(input, "UTF-8")
+				}
+				def serverDownload = json?.downloads?.'server:default'?.url
+				if (!serverDownload) {
+					throw new GradleException("PaperMC Fill v3 API did not return a download URL for Minecraft " + mcVersion)
+				}
+				return serverDownload.toString()
+			}
+
+			try {
+				if (downloadUrl != null) {
+					println "Downloading Paper " + mcVersion + " (build " + buildNum + ")..."
+					downloadToFile(downloadUrl, targetFile)
+				} else {
+					def latestUrl = resolveFromFillApi()
+					println "Downloading latest Paper " + mcVersion + " from: " + latestUrl
+					downloadToFile(latestUrl, targetFile)
+				}
+			} catch (Exception firstError) {
+				println "Direct download failed (" + firstError.getMessage() + "). Querying PaperMC Fill v3 API for latest " + mcVersion + " build..."
+				try {
+					def latestUrl = resolveFromFillApi()
+					println "Downloading latest Paper " + mcVersion + " from: " + latestUrl
+					downloadToFile(latestUrl, targetFile)
+				} catch (Exception fallbackError) {
+					throw new GradleException("Failed to download Paper " + mcVersion + " server jar: " + fallbackError.getMessage(), fallbackError)
+				}
+			}
+		}
+	}
+}
+
+tasks.register('buildPaper') {
+	group = 'paper'
+	dependsOn tasks.downloadPaper
+	doLast {
+		println "Paper server jar is verified and ready."
+	}
+}
+
+tasks.register('copyPlugin', Copy) {
+	group = 'paper'
+	dependsOn tasks.named('jar')
+
+	from layout.buildDirectory.file("libs/plugin.jar")
+	into layout.projectDirectory.dir("run/plugins")
+}
+
+tasks.register('runPaperServer', Exec) {
+	group = 'paper'
+	dependsOn tasks.build
+	dependsOn tasks.copyPlugin
+	dependsOn tasks.downloadPaper
+
+	workingDir = runDir.asFile
+
+	def isWindows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win")
+	def javaBin = new File(System.getProperty("java.home"), "bin" + File.separator + (isWindows ? "java.exe" : "java"))
+	def javaCmd = javaBin.exists() ? javaBin.absolutePath : "java"
+	commandLine = [javaCmd, "-Xmx2G", "-Djava.awt.headless=false", "-jar", paperJar.asFile.absolutePath]
+
+	doFirst {
+		def serverDir = runDir.asFile
+		serverDir.mkdirs()
+
+		def eulaFile = new File(serverDir, "eula.txt")
+		if (!eulaFile.exists()) {
+			eulaFile.text = "eula=true\n"
+		}
+	}
+}
+
+if (file('mcreator.gradle').exists()) {
+	apply from: 'mcreator.gradle'
+}

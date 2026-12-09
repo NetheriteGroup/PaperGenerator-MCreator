@@ -1,0 +1,2 @@
+<#include "mcelements.ftl">
+/*@ItemStack*/(${input$entity} instanceof LivingEntity _entGetArmor${cbi} && _entGetArmor${cbi}.getEquipment() != null ? _entGetArmor${cbi}.getEquipment().getItem(${toArmorSlot(input$slotid)}) : ItemStack.empty())

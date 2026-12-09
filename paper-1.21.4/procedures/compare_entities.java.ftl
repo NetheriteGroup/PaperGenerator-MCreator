@@ -1,0 +1,1 @@
+(Objects.equals(${input$a}, ${input$b}))

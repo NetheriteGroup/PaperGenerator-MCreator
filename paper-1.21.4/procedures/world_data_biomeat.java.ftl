@@ -1,0 +1,1 @@
+(world.getBiome((int) ${input$x}, (int) ${input$y}, (int) ${input$z}).getKey().equals(NamespacedKey.fromString("${generator.map(field$biome, "biomes")}")))

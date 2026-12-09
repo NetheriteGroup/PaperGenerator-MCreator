@@ -1,0 +1,1 @@
+(${input$entity} instanceof Mob _mobEnt${cbi} ? (Entity) _mobEnt${cbi}.getTarget():null)

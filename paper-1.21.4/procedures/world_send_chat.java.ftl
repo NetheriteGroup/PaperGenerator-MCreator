@@ -1,0 +1,1 @@
+${JavaModName}.server.broadcast(Component.text(${input$text}));
