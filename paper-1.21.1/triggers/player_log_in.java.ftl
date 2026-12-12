@@ -7,9 +7,8 @@ public class ${name}Procedure implements Listener {
 			"y": "event.getPlayer().getLocation().getY()",
 			"z": "event.getPlayer().getLocation().getZ()",
 			"world": "event.getPlayer().getWorld()",
-			"entity": "event.getPlayer()",
-			"event": "event"
+			"entity": "event.getPlayer()"
 			}/>
 		</#compress></#assign>
-		execute(${dependenciesCode});
+		execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 	}

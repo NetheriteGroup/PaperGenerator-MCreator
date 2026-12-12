@@ -9,9 +9,8 @@ public class ${name}Procedure implements Listener {
 			"world": "event.getBlock().getWorld()",
 			"entity": "event.getPlayer()",
 			"itemstack": "(event.getPlayer() != null ? event.getPlayer().getInventory().getItemInMainHand() : ItemStack.empty())",
-			"blockstate": "event.getBlock().getState()",
-			"event": "event"
+			"blockstate": "event.getBlock().getState()"
 			}/>
 		</#compress></#assign>
-		execute(${dependenciesCode});
+		execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 	}

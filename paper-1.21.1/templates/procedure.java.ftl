@@ -17,6 +17,9 @@
 <#-- @formatter:off -->
 package ${package}.procedures;
 
+import org.bukkit.event.Event;
+import org.jetbrains.annotations.Nullable;
+
 <#assign nullableDependencies = []/>
 <#if !(data.skipDependencyNullCheck)>
 	<#list dependencies as dependency>
@@ -33,21 +36,28 @@ package ${package}.procedures;
 	</#list>
 </#if>
 
+<#assign methodSignature><#list dependencies as d>${d.getType(generator.getWorkspace())} ${d.getName()}<#sep>, </#list></#assign>
+<#assign methodArgs><#list dependencies as d>${d.getName()}<#sep>, </#list></#assign>
+
 <#compress>
 
 <#if trigger_code?has_content>
 ${trigger_code}
 <#else>
-public class ${name}Procedure implements Listener{
+public class ${name}Procedure implements Listener {
 </#if>
 
-	public static <#if return_type??>${return_type.getJavaType(generator.getWorkspace())}<#else>void</#if> execute(
-		<#list dependencies as dependency>
-				${dependency.getType(generator.getWorkspace())} ${dependency.getName()}<#sep>,
-		</#list>
+	<#if trigger_code?has_content>
+	public static <#if return_type??>${return_type.getJavaType(generator.getWorkspace())}<#else>void</#if> execute(${methodSignature}) {
+		<#if return_type??>return </#if>execute(null<#if dependencies?has_content>, </#if>${methodArgs});
+	}
+	</#if>
+
+	<#if trigger_code?has_content>private <#else>public </#if>static <#if return_type??>${return_type.getJavaType(generator.getWorkspace())}<#else>void</#if> execute(
+		<#if trigger_code?has_content>@Nullable Event event<#if dependencies?has_content>, </#if></#if>${methodSignature}
 	) {
 		<#if nullableDependencies?has_content>
-			if(
+			if (
 			<#list nullableDependencies as dependency>
 			${dependency} == null <#sep>||
 			</#list>
@@ -61,6 +71,7 @@ public class ${name}Procedure implements Listener{
 		${procedurecode}
 	}
 
+	${additional_code!""}
 	${extra_templates_code}
 }
 </#compress>

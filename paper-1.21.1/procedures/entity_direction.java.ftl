@@ -1,1 +1,1 @@
-${input$entity}.getFacing()
+/*@float*/(${input$entity}.getLocation().getYaw())

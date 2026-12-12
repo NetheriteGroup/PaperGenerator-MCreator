@@ -1,1 +1,2 @@
-world.createExplosion((double) ${input$x}, (double) ${input$y},(double)  ${input$z}, (float) ${input$power});
+<#assign breakBlocks = (field$mode!"TNT") != "NONE" && (field$mode!"TNT") != "TRIGGER">
+world.createExplosion((double) ${input$x}, (double) ${input$y}, (double) ${input$z}, ${opt.toFloat(input$power)}, false, ${breakBlocks?c});

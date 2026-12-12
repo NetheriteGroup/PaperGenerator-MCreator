@@ -12,9 +12,8 @@ public class ${name}Procedure implements Listener {
 			"world": "event.getBlock().getWorld()",
 			"entity": "event.getPlayer()",
 			"blockstate": "event.getBlockPlaced().getState()",
-			"placedagainst": "event.getBlockAgainst().getState()",
-			"event": "event"
+			"placedagainst": "event.getBlockAgainst().getState()"
 			}/>
 		</#compress></#assign>
-		execute(${dependenciesCode});
+		execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 	}

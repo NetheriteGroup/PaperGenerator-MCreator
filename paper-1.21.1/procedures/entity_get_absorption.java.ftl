@@ -1,1 +1,1 @@
-/*@float*/(${input$entity} instanceof LivingEntity _le ? _le.getAbsorptionAmount() : 0)
+/*@float*/(${input$entity} instanceof LivingEntity _le${cbi} ? _le${cbi}.getAbsorptionAmount() : 0)

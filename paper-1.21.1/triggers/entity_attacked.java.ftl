@@ -11,9 +11,8 @@ public class ${name}Procedure implements Listener {
 			"sourceentity": "event.getDamageSource().getCausingEntity()",
 			"immediatesourceentity": "event.getDamageSource().getDirectEntity()",
 			"amount": "event.getFinalDamage()",
-			"damagesource": "event.getCause()",
-			"event": "event"
+			"damagesource": "event.getCause()"
 			}/>
 		</#compress></#assign>
-		execute(${dependenciesCode});
+		execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 	}

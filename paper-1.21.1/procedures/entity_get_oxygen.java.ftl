@@ -1,1 +1,1 @@
-/*@int*/(${input$entity} instanceof LivingEntity _le ? _le.getRemainingAir() : 0)
+/*@int*/(${input$entity} instanceof LivingEntity _le${cbi} ? _le${cbi}.getRemainingAir() : 0)

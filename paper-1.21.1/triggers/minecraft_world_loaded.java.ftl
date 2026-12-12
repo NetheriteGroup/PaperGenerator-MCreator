@@ -3,9 +3,8 @@ public class ${name}Procedure implements Listener {
 	@EventHandler public void onWorldLoaded(WorldLoadEvent event) {
 		<#assign dependenciesCode><#compress>
 			<@procedureDependenciesCode dependencies, {
-			"world": "event.getWorld()",
-			"event": "event"
+			"world": "event.getWorld()"
 			}/>
 		</#compress></#assign>
-		execute(${dependenciesCode});
+		execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 	}

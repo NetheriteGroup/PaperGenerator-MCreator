@@ -1,1 +1,1 @@
-/*@int*/(${input$entity} instanceof Player _plr ? _plr.getExpToLevel() : 0)
+/*@int*/(${input$entity} instanceof Player _plr${cbi} ? _plr${cbi}.getExpToLevel() : 0)

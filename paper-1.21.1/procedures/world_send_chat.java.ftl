@@ -1,1 +1,1 @@
-${JavaModName}.server.broadcastMessage(${input$text});
+${JavaModName}.server.broadcast(Component.text(${input$text})<#if (field$color!"#ffffff")?substring(1)?lower_case != "ffffff">.color(TextColor.color(0x${(field$color!"#ffffff")?substring(1)}))</#if><#if (field$bold!"false")?lower_case == "true">.decorate(TextDecoration.BOLD)</#if><#if (field$italic!"false")?lower_case == "true">.decorate(TextDecoration.ITALIC)</#if><#if (field$underlined!"false")?lower_case == "true">.decorate(TextDecoration.UNDERLINED)</#if>);

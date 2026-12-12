@@ -10,9 +10,8 @@ public class ${name}Procedure implements Listener {
 			"entity": "event.getEntity()",
 			"sourceentity": "event.getDamageSource().getCausingEntity()",
 			"droppedexperience": "event.getDroppedExp()",
-			"originalexperience": "event.getDroppedExp()",
-			"event": "event"
+			"originalexperience": "event.getDroppedExp()"
 			}/>
 		</#compress></#assign>
-		execute(${dependenciesCode});
+		execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 	}

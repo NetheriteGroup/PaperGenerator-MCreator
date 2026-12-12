@@ -19,6 +19,7 @@
 
 package ${package}.commands;
 
+@SuppressWarnings("UnstableApiUsage")
 public class ${name} {
 
 	public static LiteralCommandNode<CommandSourceStack> register() {

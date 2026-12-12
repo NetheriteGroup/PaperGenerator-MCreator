@@ -1,5 +1,6 @@
+<#assign pluginName = settings.getModName()?replace("[^A-Za-z0-9_.-]", "", "r")>
 main: ${package}.${JavaModName}
-name: ${settings.getModName()?replace("[^A-Za-z0-9_.-]", "", "r")}
+name: <#if pluginName?has_content>${pluginName}<#else>${modid}</#if>
 version: "${settings.getVersion()?json_string}"
 authors: ["${settings.getAuthor()?json_string}"]
 bootstrapper: ${package}.${JavaModName}Bootstrap
@@ -14,7 +15,9 @@ api-version: '1.21'
 
 permissions:
   <#list w.getElementsOfType("command") as command>
-  ${command.getGeneratableElement().commandName}.use:
+  <#if command.getGeneratableElement()??>
+  "${command.getGeneratableElement().commandName?json_string}.use":
     default: op
+  </#if>
   </#list>
 </#if>

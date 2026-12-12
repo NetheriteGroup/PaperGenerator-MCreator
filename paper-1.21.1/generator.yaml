@@ -1,13 +1,14 @@
 name: Minecraft Paper for @minecraft-@buildfileversion
 status: stable
 buildfileversion: 133
-subversion: 5
+subversion: 6
 
 import:
   - datapack-1.21.1:
     exclude:
       - features
       - jsontriggers
+      - enchantmenteffects
 
 gradle:
   export_file: "build/libs/plugin.jar"
@@ -25,6 +26,27 @@ import_formatter:
     - org.spigotmc
     - io.papermc
     - net.kyori
+  priority_imports:
+    Vector: org.bukkit.util
+    Sound: org.bukkit
+    SoundCategory: org.bukkit
+    Component: net.kyori.adventure.text
+    Key: net.kyori.adventure.key
+    Nullable: org.jetbrains.annotations
+    NotNull: org.jetbrains.annotations
+    Event: org.bukkit.event
+    Attribute: org.bukkit.attribute
+    Registry: org.bukkit
+    Entity: org.bukkit.entity
+    Location: org.bukkit
+    Action: org.bukkit.event.block
+    Damageable: org.bukkit.entity
+    Command: org.bukkit.command
+    Item: org.bukkit.entity
+    List: java.util
+    TextColor: net.kyori.adventure.text.format
+    TextDecoration: net.kyori.adventure.text.format
+    PlainTextComponentSerializer: net.kyori.adventure.text.serializer.plain
 
 base_templates:
 - template: modbase/mod.java.ftl

@@ -1,4 +1,4 @@
-<#assign fluidMode = (field$fluid_mode!"NONE")?replace("NONE", "NEVER")?replace("ANY", "ALWAYS")>
+<#assign fluidMode = (field$fluid_mode!"NONE")?replace("NONE", "NEVER")?replace("ANY", "ALWAYS")?replace("WATER", "ALWAYS")>
 /*@int*/(new Object() {
 	public int getLookPos(Entity _ent, double _dist) {
 		if (_ent instanceof LivingEntity _le) {

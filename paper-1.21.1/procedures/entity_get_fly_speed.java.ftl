@@ -1,1 +1,1 @@
-/*@float*/(${input$entity} instanceof Player _plr ? _plr.getFlySpeed():0)
+/*@float*/(${input$entity} instanceof Player _plr${cbi} ? _plr${cbi}.getFlySpeed():0)

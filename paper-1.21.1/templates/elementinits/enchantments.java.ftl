@@ -31,10 +31,10 @@ public class ${JavaModName}Enchantments {
 				event.registry().register(TypedKey.create(RegistryKey.ENCHANTMENT, Key.key("${modid}:${enchantment.getModElement().getRegistryName()}")),
 						b -> b.description(Component.text("${enchantment.name?j_string}"))
 								.supportedItems(
-								    <#if supportedItems?size == 1 && supportedItems?first.getMappedValue().contains("TAG:")>
-								        event.getOrCreateTag(ItemTypeTagKeys.create(Key.key("${supportedItems?first.getMappedValue()?replace("TAG:", "")}")))
+								    <#if supportedItems?size == 1 && supportedItems?first.getUnmappedValue().startsWith("TAG:")>
+								        event.getOrCreateTag(ItemTypeTagKeys.create(Key.key("${supportedItems?first.asTagEntry()}")))
 								    <#else>
-								        RegistrySet.keySet(RegistryKey.ITEM<#list supportedItems as item><#if !item.getMappedValue().contains("TAG:")>, typedItem(${mappedMCItemToItemType(item)})</#if></#list>)
+								        RegistrySet.keySet(RegistryKey.ITEM<#list supportedItems as item><#if !item.getUnmappedValue().startsWith("TAG:")>, typedItem(${mappedMCItemToItemType(item)})</#if></#list>)
 								    </#if>
 								)
 								.anvilCost(${enchantment.anvilCost})
@@ -42,7 +42,7 @@ public class ${JavaModName}Enchantments {
 								.weight(${enchantment.weight})
 								.minimumCost(EnchantmentRegistryEntry.EnchantmentCost.of(1, 10))
 								.maximumCost(EnchantmentRegistryEntry.EnchantmentCost.of(6, 10))
-								.activeSlots(${generator.map(enchantment.supportedSlots, "equipmentslots")})
+								.activeSlots(${enchantment.supportedSlots.getMappedValue()})
 				);
 			</#list>
 		}));

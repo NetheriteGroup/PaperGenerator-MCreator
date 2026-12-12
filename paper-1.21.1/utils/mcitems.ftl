@@ -1,8 +1,8 @@
 <#function mappedBlockToBlockStateCode mappedBlock>
-	<#if mappedBlock?starts_with("/*@BlockState*/")>
+	<#if mappedBlock?trim?starts_with("/*@BlockState*/")>
 	<#return mappedBlock?replace("/*@BlockState*/","")>
 	<#elseif mappedBlock?contains("/*@?*/")>
-	<#assign outputs = mappedBlock?keep_after("/*@?*/")?keep_before_last(")")>
+	<#local outputs = mappedBlock?keep_after("/*@?*/")?keep_before_last(")")>
 	<#return mappedBlock?keep_before("/*@?*/") + "?" + mappedBlockToBlockStateCode(outputs?keep_before("/*@:*/"))
 		+ ":" + mappedBlockToBlockStateCode(outputs?keep_after("/*@:*/")) + ")">
 	<#else>
@@ -11,10 +11,10 @@
 </#function>
 
 <#function mappedBlockToBlock mappedBlock>
-	<#if mappedBlock?starts_with("/*@BlockState*/")>
+	<#if mappedBlock?trim?starts_with("/*@BlockState*/")>
 	<#return "(" + mappedBlock?replace("/*@BlockState*/","") + ").getType()">
 	<#elseif mappedBlock?contains("/*@?*/")>
-	<#assign outputs = mappedBlock?keep_after("/*@?*/")?keep_before_last(")")>
+	<#local outputs = mappedBlock?keep_after("/*@?*/")?keep_before_last(")")>
 	<#return mappedBlock?keep_before("/*@?*/") + "?" + mappedBlockToBlock(outputs?keep_before("/*@:*/"))
 		+ ":" + mappedBlockToBlock(outputs?keep_after("/*@:*/")) + ")">
 	<#else>
@@ -23,10 +23,10 @@
 </#function>
 
 <#function mappedMCItemToItemStackCode mappedBlock amount=1>
-	<#if mappedBlock?starts_with("/*@ItemStack*/")>
+	<#if mappedBlock?trim?starts_with("/*@ItemStack*/")>
 	<#return mappedBlock?replace("/*@ItemStack*/", "")>
 	<#elseif mappedBlock?contains("/*@?*/")>
-	<#assign outputs = mappedBlock?keep_after("/*@?*/")?keep_before_last(")")>
+	<#local outputs = mappedBlock?keep_after("/*@?*/")?keep_before_last(")")>
 	<#return mappedBlock?keep_before("/*@?*/") + "?" + mappedMCItemToItemStackCode(outputs?keep_before("/*@:*/"), amount)
 		+ ":" + mappedMCItemToItemStackCode(outputs?keep_after("/*@:*/"), amount) + ")">
 	<#else>
@@ -52,6 +52,6 @@
 </#function>
 
 <#function transformExtension mappedBlock>
-	<#assign extension = mappedBlock?keep_after_last(".")?replace("body", "chestplate")?replace("legs", "leggings")>
+	<#local extension = mappedBlock?keep_after_last(".")?replace("body", "chestplate")?replace("legs", "leggings")>
 	<#return (extension?has_content)?then("_" + extension, "")>
 </#function>

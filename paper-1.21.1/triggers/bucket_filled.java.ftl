@@ -8,9 +8,8 @@ public class ${name}Procedure implements Listener {
 			"z": "event.getPlayer().getLocation().getZ()",
 			"world": "event.getPlayer().getWorld()",
 			"entity": "event.getPlayer()",
-			"itemstack": "(event.getItemStack() != null ? event.getItemStack() : ItemStack.empty())",
-			"event": "event"
+			"itemstack": "(event.getItemStack() != null ? event.getItemStack() : ItemStack.empty())"
 			}/>
 		</#compress></#assign>
-		execute(${dependenciesCode});
+		execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 	}

@@ -1,6 +1,6 @@
 <#function toResourceLocation string>
     <#if string?matches('"[^+]*"')>
-        <#return "NamespacedKey.fromString(" + string?lower_case + ")">
+        <#return "NamespacedKey.fromString(\"" + w.resolveModNamespace(string?lower_case?remove_beginning('"')?remove_ending('"')) + "\")">
     <#else>
         <#return "NamespacedKey.fromString((" + string + ").toLowerCase(java.util.Locale.ENGLISH))">
     </#if>

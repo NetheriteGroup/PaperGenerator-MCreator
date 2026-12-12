@@ -1,1 +1,1 @@
-(${input$entity} instanceof Player _plr ? _plr.getSaturation():0)
+(${input$entity} instanceof Player _plr${cbi} ? _plr${cbi}.getSaturation():0)

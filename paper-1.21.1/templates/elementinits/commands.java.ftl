@@ -17,6 +17,7 @@
 <#-- @formatter:off -->
 package ${package}.init;
 
+@SuppressWarnings("UnstableApiUsage")
 public class ${JavaModName}Commands {
 
 	public static void register(JavaPlugin plugin) {

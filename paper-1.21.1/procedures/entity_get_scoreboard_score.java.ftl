@@ -1,6 +1,6 @@
 /*@int*/(new Object(){
 	public int getScore(String score, Entity _ent){
-		if (_ent instanceof Player _player) {
+		if (_ent instanceof Player _player && score != null && !score.isEmpty()) {
 			Scoreboard _sc = _player.getScoreboard();
 			Objective _so = _sc.getObjective(score);
 			if (_so != null) {

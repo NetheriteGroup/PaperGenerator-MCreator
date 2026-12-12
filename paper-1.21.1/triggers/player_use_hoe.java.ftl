@@ -10,10 +10,9 @@ public class ${name}Procedure implements Listener {
 				"z": "event.getClickedBlock().getLocation().getZ()",
 				"world": "event.getClickedBlock().getWorld()",
 				"entity": "event.getPlayer()",
-				"blockstate": "event.getClickedBlock().getState()",
-				"event": "event"
+				"blockstate": "event.getClickedBlock().getState()"
 				}/>
 			</#compress></#assign>
-			execute(${dependenciesCode});
+			execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 		}
 	}

@@ -9,9 +9,8 @@ public class ${name}Procedure implements Listener {
 			"world": "event.getEntity().getWorld()",
 			"entity": "event.getEntity()",
 			"sourceentity": "(event.getDamageSource().getCausingEntity())",
-			"damagesource": "(event.getEntity().getLastDamageCause() != null ? event.getEntity().getLastDamageCause().getCause() : EntityDamageEvent.DamageCause.CUSTOM)",
-			"event": "event"
+			"damagesource": "(event.getEntity().getLastDamageCause() != null ? event.getEntity().getLastDamageCause().getCause() : EntityDamageEvent.DamageCause.CUSTOM)"
 			}/>
 		</#compress></#assign>
-		execute(${dependenciesCode});
+		execute(event<#if dependenciesCode?has_content>, </#if>${dependenciesCode});
 	}
